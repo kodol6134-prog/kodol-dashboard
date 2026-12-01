@@ -578,112 +578,144 @@ function rng(seed){
   return () => { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
 }
 const PAL_LEAF = ['#8ed27f', '#79c46c', '#a5dd94', '#66b95a', '#b9e6a8', '#5cae55'];
+const CROWN = ['#b6e3a4', '#a3d992', '#c6ecb7', '#9ed48d'];
 
 function drawTree(stage, kid, books){
   const width = Math.max(240, Math.round(stage.clientWidth || stage.parentElement.clientWidth || 320));
   const compact = width < 380;
   const rows = Math.max(1, Math.ceil(books.length / 2));
-  const rowH = compact ? 62 : 74;
-  const canopyH = compact ? 112 : 148;
-  const height = canopyH + rows * rowH + 26;
+  const rowH = compact ? 60 : 72;
+  const topPad = compact ? 106 : 146;
+  const height = topPad + rows * rowH + 34;
 
   stage.style.height = height + 'px';
   stage.dataset.w = String(width);
-  stage.dataset.h = String(height);
   stage.innerHTML = '';
 
   const svg = sv('svg', { viewBox: '0 0 ' + width + ' ' + height, role: 'img' }, stage);
   svg.setAttribute('aria-label', KIDS[kid].name + ' 북트리, 책 ' + books.length + '권');
 
-  const cx = width / 2;
-  const groundY = height - 12;
+  const defs = sv('defs', null, svg);
+  const grad = sv('linearGradient', { id: 'barkGrad-' + kid, x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+  sv('stop', { offset: '0', 'stop-color': '#c08d5f' }, grad);
+  sv('stop', { offset: '1', 'stop-color': '#95673f' }, grad);
 
-  /* 하늘: 은은한 해 */
-  sv('circle', { cx: width * 0.86, cy: 26, r: 16, fill: '#ffe9a8', opacity: '.75' }, svg);
-  sv('circle', { cx: width * 0.86, cy: 26, r: 24, fill: '#ffe9a8', opacity: '.28' }, svg);
+  const cx = width / 2;
+  const groundY = height - 14;
+  const rowY = i => groundY - 34 - Math.floor(i / 2) * rowH;
+  const topRowY = books.length ? rowY(books.length - 1) : groundY - 34;
+
+  /* 나무 전체 높이 계산: 왕관은 위쪽, 책 가지는 그 아래 */
+  const crownBottom = Math.max(compact ? 76 : 104, topRowY - (compact ? 36 : 46));
+  const crownCy = crownBottom * 0.50;
+  const crownRy = crownBottom * 0.50;
+  const crownRx = Math.min(width * 0.43, width / 2 - 8);
+
+  /* 하늘의 해 */
+  sv('circle', { cx: width * 0.88, cy: 22, r: 26, fill: '#ffe9a8', opacity: '.30' }, svg);
+  sv('circle', { cx: width * 0.88, cy: 22, r: 15, fill: '#ffdf85', opacity: '.85' }, svg);
 
   /* 잔디 */
-  const g1 = sv('ellipse', { cx: cx, cy: groundY + 6, rx: width * 0.44, ry: 11, fill: '#cdebbd', opacity: '.85' }, svg);
-  sv('ellipse', { cx: cx, cy: groundY + 3, rx: width * 0.3, ry: 7, fill: '#b6e2a2', opacity: '.7' }, svg);
+  sv('ellipse', { cx: cx, cy: groundY + 8, rx: width * 0.46, ry: 12, fill: '#d3edc3', opacity: '.95' }, svg);
+  sv('ellipse', { cx: cx, cy: groundY + 4, rx: width * 0.30, ry: 7, fill: '#b7e2a3', opacity: '.9' }, svg);
 
   /* 기둥 */
-  const trunkW = compact ? 15 : 19;
+  const trunkW = compact ? 16 : 20;
   sv('path', {
-    d: 'M' + (cx - trunkW * 0.42) + ' ' + (groundY - 2)
-      + ' C' + (cx - trunkW * 0.34) + ' ' + (groundY * 0.72)
-      + ' ' + (cx - trunkW * 0.5) + ' ' + (canopyH + 24)
-      + ' ' + (cx - trunkW * 0.36) + ' ' + (canopyH * 0.5)
-      + ' L' + (cx + trunkW * 0.36) + ' ' + (canopyH * 0.5)
-      + ' C' + (cx + trunkW * 0.5) + ' ' + (canopyH + 24)
-      + ' ' + (cx + trunkW * 0.34) + ' ' + (groundY * 0.72)
-      + ' ' + (cx + trunkW * 0.42) + ' ' + (groundY - 2) + ' Z',
+    d: 'M' + (cx - trunkW * 0.62) + ' ' + (groundY + 2)
+      + ' C' + (cx - trunkW * 0.30) + ' ' + (groundY - 20)
+      + ' ' + (cx - trunkW * 0.44) + ' ' + (crownCy + crownRy * 0.55)
+      + ' ' + (cx - trunkW * 0.38) + ' ' + crownCy
+      + ' L' + (cx + trunkW * 0.38) + ' ' + crownCy
+      + ' C' + (cx + trunkW * 0.44) + ' ' + (crownCy + crownRy * 0.55)
+      + ' ' + (cx + trunkW * 0.30) + ' ' + (groundY - 20)
+      + ' ' + (cx + trunkW * 0.62) + ' ' + (groundY + 2) + ' Z',
     fill: 'url(#barkGrad-' + kid + ')'
   }, svg);
+  /* 뿌리 */
+  sv('path', {
+    d: 'M' + (cx - trunkW * 0.5) + ' ' + (groundY - 4) + ' q-14 3 -22 7',
+    fill: 'none', stroke: '#95673f', 'stroke-width': compact ? 3 : 4, 'stroke-linecap': 'round', opacity: '.75'
+  }, svg);
+  sv('path', {
+    d: 'M' + (cx + trunkW * 0.5) + ' ' + (groundY - 4) + ' q14 3 22 7',
+    fill: 'none', stroke: '#95673f', 'stroke-width': compact ? 3 : 4, 'stroke-linecap': 'round', opacity: '.75'
+  }, svg);
 
-  const defs = sv('defs', null, svg);
-  const bg = sv('linearGradient', { id: 'barkGrad-' + kid, x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
-  sv('stop', { offset: '0', 'stop-color': '#bf8b5c' }, bg);
-  sv('stop', { offset: '1', 'stop-color': '#9a6b43' }, bg);
-
-  /* 나뭇가지 + 책 배지 */
-  const leafy = 16 + books.length * 7;
+  /* 왕관(잎 덩어리) */
   const random = rng(kid === 'juhan' ? 7 : 23);
-  const leafSpots = [];
-  const leaves = sv('g', { class: 'leaves' }, svg);
-  for (let i = 0; i < leafy; i++){
-    const ang = random() * Math.PI * 2;
-    const rad = Math.sqrt(random());
-    const ex = cx + Math.cos(ang) * rad * width * 0.44;
-    const ey = (canopyH * 0.42) + Math.sin(ang) * rad * canopyH * 0.5;
-    if (ex < 6 || ex > width - 6) continue;
-    leafSpots.push({ x: ex, y: ey, s: 7 + random() * 7, r: random() * 360, o: 0.55 + random() * 0.45 });
-  }
-  leafSpots.forEach((p, i) => {
+  const crownG = sv('g', { class: 'crown' }, svg);
+  const blobs = [
+    [0, 0.00, 1.00, 0.94],
+    [-0.60, 0.20, 0.64, 0.62],
+    [0.60, 0.18, 0.62, 0.60],
+    [-0.36, -0.44, 0.56, 0.52],
+    [0.34, -0.46, 0.54, 0.50],
+    [0.00, 0.46, 0.74, 0.52]
+  ];
+  blobs.forEach((b, i) => {
     sv('ellipse', {
-      cx: p.x.toFixed(1), cy: p.y.toFixed(1), rx: p.s.toFixed(1), ry: (p.s * 0.62).toFixed(1),
-      fill: PAL_LEAF[i % PAL_LEAF.length], opacity: p.o.toFixed(2),
-      transform: 'rotate(' + p.r.toFixed(0) + ' ' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')'
-    }, leaves);
+      cx: (cx + b[0] * crownRx).toFixed(1),
+      cy: (crownCy + b[1] * crownRy).toFixed(1),
+      rx: (crownRx * b[2]).toFixed(1),
+      ry: (crownRy * b[3]).toFixed(1),
+      fill: CROWN[i % CROWN.length], opacity: '.97'
+    }, crownG);
   });
 
-  /* 가지: 책 수만큼 좌우 교대 */
-  const branchGroup = sv('g', { class: 'branches' }, svg);
+  /* 왕관 결(작은 잎) */
+  const leafG = sv('g', { class: 'leaves' }, svg);
+  const leafCount = 26 + books.length * 5;
+  for (let i = 0; i < leafCount; i++){
+    const b = blobs[Math.floor(random() * blobs.length)];
+    const ang = random() * Math.PI * 2;
+    const rad = 0.55 + random() * 0.5;
+    const x = cx + b[0] * crownRx + Math.cos(ang) * crownRx * b[2] * rad;
+    const y = crownCy + b[1] * crownRy + Math.sin(ang) * crownRy * b[3] * rad;
+    if (x < 6 || x > width - 6) continue;
+    const s = 5.5 + random() * 6;
+    sv('ellipse', {
+      cx: x.toFixed(1), cy: y.toFixed(1), rx: s.toFixed(1), ry: (s * 0.62).toFixed(1),
+      fill: PAL_LEAF[i % PAL_LEAF.length], opacity: (0.5 + random() * 0.45).toFixed(2),
+      transform: 'rotate(' + (random() * 360).toFixed(0) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')'
+    }, leafG);
+  }
+
+  /* 책 가지 + 배지 */
+  const branchG = sv('g', { class: 'branches' }, svg);
   const badges = [];
 
   books.forEach((b, i) => {
     const side = i % 2 === 0 ? -1 : 1;
-    const row = Math.floor(i / 2);
-    const jitterY = (random() - 0.5) * (compact ? 8 : 12);
-    const y = groundY - 30 - row * rowH + jitterY;
+    const y = rowY(i) + (random() - 0.5) * (compact ? 6 : 9);
     const reach = width * (0.27 + random() * 0.02);
     const endX = cx + side * reach;
-    const startY = Math.min(groundY - 8, y + rowH * 0.55);
-    const sx = cx + side * trunkW * 0.32;
+    const attachY = Math.min(groundY - 6, y + rowH * 0.52);
+    const sx = cx + side * trunkW * 0.3;
 
-    /* 가지 곡선 */
+    /* 가지 */
     sv('path', {
-      d: 'M' + sx.toFixed(1) + ' ' + startY.toFixed(1)
-        + ' C' + (sx + side * reach * 0.28).toFixed(1) + ' ' + (startY - 2).toFixed(1)
-        + ' ' + (endX - side * reach * 0.34).toFixed(1) + ' ' + (y + 10).toFixed(1)
+      d: 'M' + sx.toFixed(1) + ' ' + attachY.toFixed(1)
+        + ' C' + (sx + side * reach * 0.30).toFixed(1) + ' ' + (attachY + 3).toFixed(1)
+        + ' ' + (endX - side * reach * 0.34).toFixed(1) + ' ' + (y + 12).toFixed(1)
         + ' ' + endX.toFixed(1) + ' ' + y.toFixed(1),
-      fill: 'none', stroke: '#a9784e', 'stroke-width': compact ? 4.2 : 5.2,
-      'stroke-linecap': 'round', opacity: '.95'
-    }, branchGroup);
-    /* 잔가지 두 갈래 */
+      fill: 'none', stroke: '#a9784e', 'stroke-width': compact ? 4.4 : 5.4,
+      'stroke-linecap': 'round', opacity: '.96'
+    }, branchG);
+    /* 잔가지 */
     sv('path', {
-      d: 'M' + ((sx + endX) / 2).toFixed(1) + ' ' + ((startY + y) / 2 + 6).toFixed(1)
-        + ' q' + (side * 10).toFixed(1) + ' -14 ' + (side * 4).toFixed(1) + ' -24',
+      d: 'M' + ((sx + endX) / 2).toFixed(1) + ' ' + ((attachY + y) / 2 + 5).toFixed(1)
+        + ' q' + (side * 9).toFixed(1) + ' -12 ' + (side * 3).toFixed(1) + ' -22',
       fill: 'none', stroke: '#a9784e', 'stroke-width': compact ? 2.6 : 3.2, 'stroke-linecap': 'round', opacity: '.8'
-    }, branchGroup);
-
+    }, branchG);
     /* 가지 끝 잎 */
     sv('ellipse', {
-      cx: (endX + side * 7).toFixed(1), cy: (y - 9).toFixed(1), rx: 8, ry: 5.4,
-      fill: PAL_LEAF[(i + 2) % PAL_LEAF.length], opacity: '.92',
-      transform: 'rotate(' + (side * 26) + ' ' + (endX + side * 7).toFixed(1) + ' ' + (y - 9).toFixed(1) + ')'
-    }, branchGroup);
+      cx: (endX + side * 8).toFixed(1), cy: (y - 8).toFixed(1), rx: 8.5, ry: 5.6,
+      fill: PAL_LEAF[(i + 2) % PAL_LEAF.length], opacity: '.95',
+      transform: 'rotate(' + (side * 28) + ' ' + (endX + side * 8).toFixed(1) + ' ' + (y - 8).toFixed(1) + ')'
+    }, branchG);
 
-    badges.push({ book: b, x: endX, y: y, side });
+    badges.push({ book: b, x: endX, y: y });
   });
 
   /* HTML 배지 */
