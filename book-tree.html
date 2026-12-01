@@ -836,7 +836,7 @@ function aggregateRows(range){
       key = ymd(s);
       const e = addDays(s, 6);
       const from = s < parseDay(START_DATE) ? parseDay(START_DATE) : s;
-      label = mdLabel(from) + '~' + mdLabel(e);
+      label = (from.getMonth() + 1) + '월 ' + Math.ceil(from.getDate() / 7) + '주 (' + mdLabel(from) + '~' + mdLabel(e) + ')';
     }
     if (!map.has(key)) map.set(key, { key, label, juhan: 0, naeun: 0, listen: 0, video: 0, titles: [] });
     const row = map.get(key);
