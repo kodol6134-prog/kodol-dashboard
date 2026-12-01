@@ -203,10 +203,10 @@
   .ec-note{margin-left:auto;font-size:11px;font-weight:800;color:var(--muted);text-align:right}
   .ec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
   .ec-box{border:1.5px solid var(--line-soft);border-radius:16px;padding:10px 12px;background:#fcfbf7;display:flex;align-items:center;gap:11px}
-  .ring{--v:0;width:52px;height:52px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;position:relative;
-    background:conic-gradient(#6bb4e8 calc(var(--v) * 1%), #e9eef4 0);}
-  .ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff}
-  .ring span{position:relative;font-size:11px;font-weight:900;color:#3b6d94;font-variant-numeric:tabular-nums}
+  .disc{
+    width:52px;height:52px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;font-size:21px;line-height:1;
+    background:linear-gradient(160deg,#eaf4fd,#d8ecfb);border:1.5px solid #cfe3f7;color:#2f6f9e;
+  }
   .ec-box h3{font-size:12px;font-weight:900;color:var(--ink-soft)}
   .ec-box .big{font-size:19px;font-weight:900;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
   .ec-box .big small{font-size:11px;font-weight:800;color:var(--muted);margin-left:1px}
@@ -382,7 +382,7 @@
     </div>
     <div class="ec-grid">
       <div class="ec-box">
-        <div class="ring" id="ring-listen" style="--v:0" role="img" aria-label="영어 듣기 누적 30분"><span id="ringText-listen">0분</span></div>
+        <div class="disc" id="disc-listen" aria-hidden="true">🎵</div>
         <div>
           <h3>듣기 (흘려듣기)</h3>
           <p class="big"><span id="min-listen">0</span><small>분</small></p>
@@ -390,11 +390,11 @@
         </div>
       </div>
       <div class="ec-box">
-        <div class="ring" id="ring-video" style="--v:0" role="img" aria-label="영어 영상 누적 30분"><span id="ringText-video">0분</span></div>
+        <div class="disc" id="disc-video" aria-hidden="true">📺</div>
         <div>
           <h3>영상 (시청)</h3>
           <p class="big"><span id="min-video">0</span><small>분</small></p>
-          <p id="videoNote">페파피그</p>
+          <p id="videoNote">영상 시청</p>
         </div>
       </div>
     </div>
@@ -579,28 +579,6 @@ function rng(seed){
 }
 const PAL_LEAF = ['#8ed27f', '#79c46c', '#a5dd94', '#66b95a', '#b9e6a8', '#5cae55'];
 
-/* 타원을 살짝 비틀어 만든 유기적인 잎 덩어리 경로 */
-function blobPath(cx, cy, rx, ry, seed, wob){
-  const R = rng(seed);
-  const n = 11;
-  const pts = [];
-  for (let i = 0; i < n; i++){
-    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
-    const k = 1 + (R() - 0.5) * 2 * (wob || 0.09);
-    pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
-  }
-  let d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
-  for (let i = 0; i < n; i++){
-    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
-    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
-    d += ' C' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1)
-      + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
-  }
-  return d + ' Z';
-}
-const CROWN = ['#b6e3a4', '#a3d992', '#c6ecb7', '#9ed48d'];
-
 function drawTree(stage, kid, books){
   const width = Math.max(240, Math.round(stage.clientWidth || stage.parentElement.clientWidth || 320));
   const compact = width < 380;
@@ -620,8 +598,6 @@ function drawTree(stage, kid, books){
   const grad = sv('linearGradient', { id: 'barkGrad-' + kid, x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
   sv('stop', { offset: '0', 'stop-color': '#c08d5f' }, grad);
   sv('stop', { offset: '1', 'stop-color': '#95673f' }, grad);
-  const soft = sv('filter', { id: 'soft-' + kid, x: '-20%', y: '-20%', width: '140%', height: '140%' }, defs);
-  sv('feGaussianBlur', { stdDeviation: '0' }, soft);
 
   const cx = width / 2;
   const groundY = height - 14;
@@ -840,20 +816,10 @@ function render(){
   document.getElementById('min-listen').textContent = e.listen;
   document.getElementById('min-video').textContent = e.video;
   document.getElementById('engNote').innerHTML = lab.title + ' · 함께 ' + (e.listen + e.video) + '분';
-  const goal = 60;
-  setRing('listen', e.listen, goal);
-  setRing('video', e.video, goal);
   const song = RECORDS.filter(r => r.english && matchRange(r.date, currentRange) && r.english.song).map(r => r.english.song);
-  document.getElementById('songNote').textContent = song.length ? song[0] : '주제 음원';
+  document.getElementById('songNote').textContent = song.length ? song[0] + ' 흘려듣기' : '주제 음원 흘려듣기';
   const vid = RECORDS.filter(r => r.english && matchRange(r.date, currentRange) && r.english.videoTitle).map(r => r.english.videoTitle);
-  document.getElementById('videoNote').textContent = vid.length ? vid[0] : '영상 시청';
-}
-
-function setRing(id, val, goal){
-  const pct = Math.max(0, Math.min(100, Math.round(val / goal * 100)));
-  const ring = document.getElementById('ring-' + id);
-  ring.style.setProperty('--v', pct);
-  document.getElementById('ringText-' + id).textContent = val + '분';
+  document.getElementById('videoNote').textContent = vid.length ? vid[0] + ' · 함께 시청' : '함께 시청';
 }
 
 /* ---------- weekly / monthly tables ---------- */
