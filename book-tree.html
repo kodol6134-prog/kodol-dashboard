@@ -633,9 +633,9 @@ function drawTree(stage, kid, books){
 
   /* 나무 전체 높이 계산: 왕관은 위쪽, 책 가지는 그 아래 */
   const crownBottom = topPad - 2;
-  const crownCy = crownBottom * 0.50;
-  const crownRy = crownBottom * 0.52;
-  const crownRx = Math.min(width * (compact ? 0.34 : 0.31), width / 2 - 10);
+  const crownCy = crownBottom * 0.46;
+  const crownRy = crownBottom * 0.54;
+  const crownRx = Math.min(width * (compact ? 0.33 : 0.30), width / 2 - 10);
 
   /* 하늘의 해 */
   sv('circle', { cx: width * 0.88, cy: 22, r: 26, fill: '#ffe9a8', opacity: '.30' }, svg);
@@ -671,10 +671,32 @@ function drawTree(stage, kid, books){
   /* 왕관(잎 덩어리) */
   const random = rng(kid === 'juhan' ? 7 : 23);
   const crownG = sv('g', { class: 'crown' }, svg);
-  const seed = kid === 'juhan' ? 11 : 31;
-  sv('path', { d: blobPath(cx, crownCy + crownRy * 0.10, crownRx * 1.00, crownRy * 1.00, seed), fill: '#93cd82', opacity: '.95' }, crownG);
-  sv('path', { d: blobPath(cx - crownRx * 0.02, crownCy - crownRy * 0.04, crownRx * 0.96, crownRy * 0.94, seed + 5), fill: '#aade98' }, crownG);
-  sv('path', { d: blobPath(cx - crownRx * 0.26, crownCy - crownRy * 0.34, crownRx * 0.52, crownRy * 0.46, seed + 9), fill: '#c6ecb6', opacity: '.85' }, crownG);
+  /* 같은 색 덩어리를 겹쳐 이음매 없이 울퉁불퉁한 왕관 실루엣을 만든다 */
+  const lobes = [
+    [0.00, 0.10, 1.00, 0.95],
+    [-0.52, 0.26, 0.58, 0.60],
+    [0.52, 0.24, 0.57, 0.58],
+    [-0.27, -0.44, 0.50, 0.48],
+    [0.25, -0.46, 0.48, 0.46],
+    [0.00, -0.08, 0.78, 0.76]
+  ];
+  lobes.forEach(l => {
+    sv('ellipse', {
+      cx: (cx + l[0] * crownRx).toFixed(1),
+      cy: (crownCy + l[1] * crownRy).toFixed(1),
+      rx: (crownRx * l[2]).toFixed(1),
+      ry: (crownRy * l[3]).toFixed(1),
+      fill: '#a8dd96'
+    }, crownG);
+  });
+  sv('ellipse', {
+    cx: (cx - crownRx * 0.20).toFixed(1), cy: (crownCy - crownRy * 0.30).toFixed(1),
+    rx: (crownRx * 0.56).toFixed(1), ry: (crownRy * 0.44).toFixed(1), fill: '#c4ecb2', opacity: '.75'
+  }, crownG);
+  sv('ellipse', {
+    cx: cx.toFixed(1), cy: (crownCy + crownRy * 0.62).toFixed(1),
+    rx: (crownRx * 0.74).toFixed(1), ry: (crownRy * 0.34).toFixed(1), fill: '#89cb78', opacity: '.28'
+  }, crownG);
 
   /* 왕관 결(작은 잎) */
   const leafG = sv('g', { class: 'leaves' }, svg);
