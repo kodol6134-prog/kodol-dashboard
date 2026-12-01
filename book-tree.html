@@ -584,9 +584,9 @@ function drawTree(stage, kid, books){
   const width = Math.max(240, Math.round(stage.clientWidth || stage.parentElement.clientWidth || 320));
   const compact = width < 380;
   const rows = Math.max(1, Math.ceil(books.length / 2));
-  const rowH = compact ? 60 : 72;
-  const topPad = compact ? 106 : 146;
-  const height = topPad + rows * rowH + 34;
+  const rowH = compact ? 58 : 72;
+  const topPad = compact ? 116 : 158;
+  const height = topPad + rows * rowH + 30;
 
   stage.style.height = height + 'px';
   stage.dataset.w = String(width);
@@ -602,14 +602,17 @@ function drawTree(stage, kid, books){
 
   const cx = width / 2;
   const groundY = height - 14;
-  const rowY = i => groundY - 34 - Math.floor(i / 2) * rowH;
-  const topRowY = books.length ? rowY(books.length - 1) : groundY - 34;
+  const spanTop = topPad + 34;
+  const spanBottom = groundY - 36;
+  const step = rows > 1 ? (spanBottom - spanTop) / (rows - 1) : 0;
+  const rowY = i => spanTop + Math.floor(i / 2) * step;
+  const topRowY = books.length ? rowY(books.length - 1) : spanTop;
 
   /* 나무 전체 높이 계산: 왕관은 위쪽, 책 가지는 그 아래 */
-  const crownBottom = Math.max(compact ? 76 : 104, topRowY - (compact ? 36 : 46));
-  const crownCy = crownBottom * 0.50;
+  const crownBottom = topPad - 2;
+  const crownCy = crownBottom * 0.52;
   const crownRy = crownBottom * 0.50;
-  const crownRx = Math.min(width * 0.43, width / 2 - 8);
+  const crownRx = Math.min(width * 0.335, width / 2 - 10);
 
   /* 하늘의 해 */
   sv('circle', { cx: width * 0.88, cy: 22, r: 26, fill: '#ffe9a8', opacity: '.30' }, svg);
@@ -690,7 +693,7 @@ function drawTree(stage, kid, books){
     const y = rowY(i) + (random() - 0.5) * (compact ? 6 : 9);
     const reach = width * (0.27 + random() * 0.02);
     const endX = cx + side * reach;
-    const attachY = Math.min(groundY - 6, y + rowH * 0.52);
+    const attachY = Math.min(groundY - 6, y + (step || rowH) * 0.46);
     const sx = cx + side * trunkW * 0.3;
 
     /* 가지 */
