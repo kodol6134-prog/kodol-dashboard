@@ -153,7 +153,7 @@
   }
 
   .badge{
-    position:absolute;z-index:3;max-width:40%;transform:translate(-50%,-50%) scale(.86);
+    position:absolute;z-index:3;max-width:38%;transform:translate(-50%,-50%) scale(.86);
     display:flex;align-items:center;gap:6px;text-align:left;
     padding:5px 9px 5px 7px;border-radius:13px;background:#fff;
     border:2px solid var(--bk,#7cc5f2);box-shadow:0 6px 16px rgba(93,72,44,.16), 0 1px 2px rgba(93,72,44,.1);
@@ -276,7 +276,7 @@
     .metric .m-value{font-size:20px}
     .seg button{padding:6px 11px;font-size:11.5px}
     .tree-card{border-radius:22px;padding:12px 10px 6px}
-    .badge{max-width:41%;padding:4px 7px 4px 6px;gap:5px;border-radius:11px}
+    .badge{max-width:39%;padding:4px 7px 4px 6px;gap:5px;border-radius:11px}
     .badge .bk-title{font-size:10px;-webkit-line-clamp:2}
     .badge .bk-sub{font-size:8px}
     .badge .bk-ico{width:18px;height:22px}
@@ -585,7 +585,7 @@ function drawTree(stage, kid, books){
   const compact = width < 380;
   const rows = Math.max(1, Math.ceil(books.length / 2));
   const rowH = compact ? 58 : 72;
-  const topPad = compact ? 116 : 158;
+  const topPad = compact ? 122 : 172;
   const height = topPad + rows * rowH + 30;
 
   stage.style.height = height + 'px';
@@ -610,9 +610,9 @@ function drawTree(stage, kid, books){
 
   /* 나무 전체 높이 계산: 왕관은 위쪽, 책 가지는 그 아래 */
   const crownBottom = topPad - 2;
-  const crownCy = crownBottom * 0.52;
-  const crownRy = crownBottom * 0.50;
-  const crownRx = Math.min(width * 0.335, width / 2 - 10);
+  const crownCy = crownBottom * 0.50;
+  const crownRy = crownBottom * 0.52;
+  const crownRx = Math.min(width * (compact ? 0.34 : 0.31), width / 2 - 10);
 
   /* 하늘의 해 */
   sv('circle', { cx: width * 0.88, cy: 22, r: 26, fill: '#ffe9a8', opacity: '.30' }, svg);
@@ -649,12 +649,12 @@ function drawTree(stage, kid, books){
   const random = rng(kid === 'juhan' ? 7 : 23);
   const crownG = sv('g', { class: 'crown' }, svg);
   const blobs = [
-    [0, 0.00, 1.00, 0.94],
-    [-0.60, 0.20, 0.64, 0.62],
-    [0.60, 0.18, 0.62, 0.60],
-    [-0.36, -0.44, 0.56, 0.52],
-    [0.34, -0.46, 0.54, 0.50],
-    [0.00, 0.46, 0.74, 0.52]
+    [0, 0.06, 1.00, 0.94],
+    [-0.55, 0.30, 0.62, 0.60],
+    [0.55, 0.28, 0.62, 0.58],
+    [-0.30, -0.46, 0.52, 0.48],
+    [0.28, -0.52, 0.50, 0.46],
+    [0.00, 0.56, 0.68, 0.42]
   ];
   blobs.forEach((b, i) => {
     sv('ellipse', {
@@ -691,7 +691,7 @@ function drawTree(stage, kid, books){
   books.forEach((b, i) => {
     const side = i % 2 === 0 ? -1 : 1;
     const y = rowY(i) + (random() - 0.5) * (compact ? 6 : 9);
-    const reach = width * (0.27 + random() * 0.02);
+    const reach = width * (0.26 + random() * 0.015);
     const endX = cx + side * reach;
     const attachY = Math.min(groundY - 6, y + (step || rowH) * 0.46);
     const sx = cx + side * trunkW * 0.3;
