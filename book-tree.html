@@ -942,7 +942,10 @@ function aggregateRows(range){
       key = ymd(s);
       const e = addDays(s, 6);
       const from = s < parseDay(START_DATE) ? parseDay(START_DATE) : s;
-      label = (from.getMonth() + 1) + '월 ' + Math.ceil(from.getDate() / 7) + '주 (' + mdLabel(from) + '~' + mdLabel(e) + ')';
+      /* 주차는 그 달 1일이 속한 주를 1주로 세요 (12/1 화요일이면 12월 1주 = 11/30~12/6, 12/7주부터 2주) */
+      const firstWeek = weekStart(new Date(from.getFullYear(), from.getMonth(), 1));
+      const weekNo = Math.round((s - firstWeek) / (7 * 86400000)) + 1;
+      label = (from.getMonth() + 1) + '월 ' + weekNo + '주 (' + mdLabel(from) + '~' + mdLabel(e) + ')';
     }
     if (!map.has(key)) map.set(key, { key, label, juhan: 0, naeun: 0, listen: 0, video: 0, titles: [] });
     const row = map.get(key);
